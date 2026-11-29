@@ -65,7 +65,7 @@ popover → Admin Console. The console provides:
 - Audit history: paginated security events with target-ID filtering.
 
 The account popover's Settings page also supports changing your own password with
-the current password. Registration creates students only. Account profile updates
+the current password. Use Account → Edit profile for profile changes. Registration creates students only. Account profile updates
 exclude email and privileged security fields. Email changes require a separate
 verification workflow and are displayed as read-only.
 
@@ -73,7 +73,8 @@ verification workflow and are displayed as read-only.
 
 Email links contain `#token=...`. The client captures the token before React/router
 initialization, immediately strips it from browser history, keeps it in memory,
-and submits it only in the acceptance/reset JSON body. Tokens are not placed in
+and submits it only in the acceptance/reset JSON body. The earlier server example paths `/reset-password` and
+`/accept-trainer-invitation` are also supported as aliases. Tokens are not placed in
 localStorage/sessionStorage or shown in the UI. Refreshing the page after the
 fragment is removed loses that token; reopen the original email link, or request
 a new one if it is expired/used/replaced. Public token pages work even if another

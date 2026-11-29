@@ -53,6 +53,7 @@ const fixture = async (current = admin) => {
     if (/\/admin\/users\/.+\/revoke-sessions$/.test(path)) return reply({ success: true, data: user })
     if (path === '/admin/trainer-invitations' && req.method() === 'GET') return reply(list(invites))
     if (path === '/admin/trainer-invitations' && req.method() === 'POST') {
+      if (resetError) return reply({ success: false, message: 'Security email delivery is not configured' }, 503)
       invites = [{ ...body, _id: 'cccccccccccccccccccccccc', state: 'sent', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 48 * 3600000).toISOString() }]
       return reply({ success: true, data: invites[0] }, 201)
     }
@@ -118,7 +119,7 @@ test('trainer invitations can be sent, renewed and revoked', async () => {
   const f = await fixture()
   try {
     await f.page.goto(base + '/admin/trainer-invitations')
-    await f.page.getByLabel('First name', { exact: true }).fill('Trainer')
+    await f.page.getByLabel(/^First name/).fill('Trainer')
     await f.page.getByLabel('Trainer email').fill('trainer@example.test')
     await f.page.getByLabel('Reason for invitation').fill('New trainer onboarding')
     await f.page.getByRole('button', { name: 'Send invitation', exact: true }).click()
@@ -141,7 +142,7 @@ test('public invitation page works while signed in, scrubs token and sends it on
     await f.page.goto(base + '/auth/accept-trainer-invitation#token=' + token)
     await f.page.getByLabel('Choose a username').fill('newtrainer')
     assert.equal(new URL(f.page.url()).hash, '')
-    await f.page.getByLabel('New password', { exact: true }).fill(password)
+    await f.page.getByLabel(/^New password/).fill(password)
     await f.page.getByLabel('Confirm new password').fill(password)
     await f.page.getByRole('button', { name: 'Create trainer account' }).click()
     await f.page.getByText(/Your trainer account is ready/).waitFor()
@@ -156,8 +157,8 @@ test('reset page supports mobile, rejects missing links, and submits matching pa
     await f.page.setViewportSize({ width: 390, height: 844 })
     await f.page.goto(base + '/auth/reset-password')
     await f.page.getByText(/This link is missing or invalid/).waitFor()
-    await f.page.goto(base + '/auth/reset-password#token=' + token)
-    await f.page.getByLabel('New password', { exact: true }).fill(password)
+    await f.page.goto(base + '/reset-password#token=' + token)
+    await f.page.getByLabel(/^New password/).fill(password)
     await f.page.getByLabel('Confirm new password').fill(password + 'wrong')
     assert.equal(await f.page.getByRole('button', { name: 'Set new password' }).isDisabled(), true)
     await f.page.getByLabel('Confirm new password').fill(password)
@@ -202,5 +203,52 @@ test('registration submits student credentials without privileged fields', async
     await waitFor(() => f.calls.some(c => c.path === '/auth/register'))
     const body = f.calls.find(c => c.path === '/auth/register').body
     assert.deepEqual(Object.keys(body).sort(), ['email', 'firstname', 'password', 'username'])
+  } finally { await f.context.close() }
+})
+
+
+test('missing invitation delivery configuration remains visible after list refresh without retrying the mutation', async () => {
+  const f = await fixture()
+  try {
+    f.failEmail()
+    await f.page.goto(base + '/admin/trainer-invitations')
+    await f.page.getByLabel(/^First name/).fill('Trainer')
+    await f.page.getByLabel('Trainer email').fill('trainer@example.test')
+    await f.page.getByLabel('Reason for invitation').fill('New trainer onboarding')
+    await f.page.getByRole('button', { name: 'Send invitation', exact: true }).click()
+    await f.page.getByText('Security email delivery is not configured').waitFor()
+    await f.page.getByRole('table', { name: 'Trainer invitations' }).waitFor()
+    assert.equal(await f.page.getByText('Security email delivery is not configured').isVisible(), true)
+    assert.equal(f.calls.filter(c => c.path === '/admin/trainer-invitations' && c.method === 'POST').length, 1)
+  } finally { await f.context.close() }
+})
+test('profile editor keeps email read-only and sends only supported fields', async () => {
+  const f = await fixture()
+  try {
+    await f.page.goto(base + '/auth/account')
+    await f.page.getByRole('link', { name: 'Edit profile' }).click()
+    await f.page.locator('input[type="email"]').waitFor()
+    assert.equal(await f.page.locator('input[type="email"]').isDisabled(), true)
+    await f.page.getByRole('textbox').first().fill('UpdatedAdmin')
+    await f.page.locator('button[type="submit"]').click()
+    await waitFor(() => f.calls.some(c => c.path === '/auth/account/update'))
+    const body = f.calls.find(c => c.path === '/auth/account/update').body
+    assert.equal(body.firstname, 'UpdatedAdmin')
+    for (const field of ['email', 'role', 'status', 'password', 'tokenVersion']) assert.equal(field in body, false)
+    assert.deepEqual(f.errors, [])
+  } finally { await f.context.close() }
+})
+test('self password change stays signed in with the rotated cookie', async () => {
+  const f = await fixture()
+  try {
+    await f.page.goto(base + '/auth/setting')
+    await f.page.getByLabel(/^Current password/).fill('CurrentPassword42!')
+    await f.page.getByLabel(/^New password/).fill(password)
+    await f.page.getByLabel('Confirm new password').fill(password)
+    await f.page.getByRole('button', { name: 'Change password', exact: true }).click()
+    await f.page.getByText(/Password changed. Other sessions/).waitFor()
+    assert.equal(new URL(f.page.url()).pathname, '/auth/setting')
+    assert.deepEqual(f.calls.find(c => c.path === '/auth/update-password').body, { currentPassword: 'CurrentPassword42!', password })
+    assert.deepEqual(f.errors, [])
   } finally { await f.context.close() }
 })

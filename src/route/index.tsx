@@ -24,7 +24,9 @@ const router = createBrowserRouter([
         children: [
             { path: PATH.AUTH.RESET_PASSWORD, element: <SecurityTokenPage /> },
             { path: PATH.AUTH.ACCEPT_INVITATION, element: <SecurityTokenPage invitation /> },
-            { path: PATH.AUTH.FORGOT_PASSWORD, element: <ForgotPasswordPage /> }
+            { path: PATH.AUTH.FORGOT_PASSWORD, element: <ForgotPasswordPage /> },
+            { path: '/reset-password', element: <SecurityTokenPage /> },
+            { path: '/accept-trainer-invitation', element: <SecurityTokenPage invitation /> }
         ]
     },
     {
@@ -46,14 +48,9 @@ const router = createBrowserRouter([
                 children: [
                     {
                         path   : PATH.AUTH.ACCOUNT.ROOT,
-                        element: <AuthAccountPage />,
-                        children: [
-                            {
-                                path   : PATH.AUTH.ACCOUNT.ROOT,
-                                element: <AuthAccountUpdatePage />
-                            },
-                        ]
+                        element: <AuthAccountPage />
                     },
+                    { path: PATH.AUTH.ACCOUNT.UPDATE, element: <AuthAccountUpdatePage /> },
 
                     {
                         element: <AppProtectedRoute permission="manage:any" />,

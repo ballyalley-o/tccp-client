@@ -13,6 +13,7 @@ export default function AdminInvitationsPage() {
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [formError, setFormError] = useState('')
   const [notice, setNotice] = useState('')
   const [actionError, setActionError] = useState('')
   const [reason, setReason] = useState('')
@@ -31,12 +32,12 @@ export default function AdminInvitationsPage() {
   const create = async (event: React.FormEvent) => {
     event.preventDefault()
     if (busy || !reasonValid(form.reason)) return
-    setBusy(true); setError(''); setNotice('')
+    setBusy(true); setFormError(''); setNotice('')
     try {
       await adminRequest('/trainer-invitations', token, mutation({ email: form.email.trim(), firstname: form.firstname.trim(), lastname: form.lastname.trim(), reason: form.reason.trim() }))
       setNotice(`Invitation sent to ${form.email.trim()}. The link expires in 48 hours.`)
       setForm(initial); setPage(1)
-    } catch (error) { setError(errorMessage(error)) } finally { setBusy(false); setReload(n => n + 1) }
+    } catch (error) { setFormError(errorMessage(error)) } finally { setBusy(false); setReload(n => n + 1) }
   }
   const submitAction = async () => {
     if (!action || busy || !reasonValid(reason)) return
@@ -53,6 +54,7 @@ export default function AdminInvitationsPage() {
     {notice && <Alert severity="success">{notice}</Alert>}
     <Card variant="outlined"><CardContent><Stack component="form" spacing={2} onSubmit={event => void create(event)}>
       <Typography variant="h6">Invite a trainer</Typography>
+      {formError && <Alert severity="error">{formError}</Alert>}
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
         <TextField required label="First name" value={form.firstname} onChange={event => setForm({ ...form, firstname: event.target.value })} inputProps={{ minLength: 3, maxLength: 60 }} fullWidth />
         <TextField label="Last name" value={form.lastname} onChange={event => setForm({ ...form, lastname: event.target.value })} inputProps={{ maxLength: 60 }} fullWidth />
