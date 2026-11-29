@@ -45,6 +45,8 @@ export default function CourseWorkspacePage() {
   const [form, setForm] = useState(emptyForm)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [quizResult, setQuizResult] = useState<Record<string, string>>({})
+  const [activeLecture, setActiveLecture] = useState('')
+  const [completedLectures, setCompletedLectures] = useState<string[]>([])
   const selected = courses.find(c => c._id === courseId)
   const enrollment = enrollments.find(e => refId(e.course) === courseId)
 
@@ -102,12 +104,24 @@ export default function CourseWorkspacePage() {
     finally { setBusy(false) }
   }
 
-  const recordEvent = async (eventType: 'lesson_started' | 'lesson_completed' | 'resource_viewed', lecture: Lecture) => {
+  const recordEvent = async (eventType: 'lesson_started' | 'lesson_completed' | 'resource_viewed', lecture: Lecture): Promise<boolean> => {
     setError('')
     try {
       await apiRequest('/dashboard/event', { method: 'POST', token, body: JSON.stringify({ eventType, courseId, bootcampId: refId(selected?.bootcamp), metadata: { lectureId: lecture._id } }) })
-      setNotice('Learning activity recorded.')
-    } catch (e) { setError(message(e)) }
+      setNotice(eventType === 'lesson_completed' ? 'Lecture completion recorded.' : 'Lecture started.')
+      return true
+    } catch (e) { setError(message(e)); return false }
+  }
+
+  const startLecture = (lecture: Lecture) => {
+    setActiveLecture(lecture._id)
+    void recordEvent('lesson_started', lecture)
+  }
+
+  const completeLecture = async (lecture: Lecture) => {
+    if (await recordEvent('lesson_completed', lecture)) {
+      setCompletedLectures(prev => prev.includes(lecture._id) ? prev : [...prev, lecture._id])
+    }
   }
 
   const beginEdit = (type: Kind, item?: Module | Lecture | Quiz) => {
@@ -226,8 +240,23 @@ export default function CourseWorkspacePage() {
       <Typography variant="h5">Course content</Typography>
       {modules.length === 0 && <Alert severity="info">No modules have been published. {canManage ? 'Use Manage course content below to create the first module, or import a JSON package.' : 'Ask your trainer to add course modules.'}</Alert>}
       {modules.map(mod => <Accordion key={mod._id}><AccordionSummary expandIcon={<ExpandMoreIcon />}><Stack direction="row" alignItems="center" spacing={2}><Typography variant="h6">{mod.title}</Typography><Chip size="small" label={'Module ' + mod.order} /></Stack></AccordionSummary><AccordionDetails><Stack spacing={2}><Typography>{mod.description}</Typography>
-        {lectures.filter(l => l.module === mod._id).map(lecture => <Card variant="outlined" key={lecture._id}><CardContent><Stack spacing={1}><Typography variant="subtitle1">{lecture.title} · {lecture.durationMinutes} min</Typography><Typography>{lecture.description}</Typography><Typography sx={{ whiteSpace: 'pre-wrap' }}>{lecture.content}</Typography>{lecture.resources?.map(url => <Typography key={url} variant="body2"><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></Typography>)}{isAuthenticated && enrollment && <Stack direction="row" spacing={1}><Button size="small" onClick={() => recordEvent('lesson_started', lecture)}>Start lecture</Button><Button size="small" onClick={() => recordEvent('lesson_completed', lecture)}>Mark lecture viewed</Button></Stack>}{canManage && <Stack direction="row" spacing={1}><Button onClick={() => beginEdit('lecture', lecture)}>Edit</Button><Button color="error" disabled={busy} onClick={() => remove('lecture', lecture._id)}>Delete</Button></Stack>}</Stack></CardContent></Card>)}
-        {quizzes.filter(q => q.module === mod._id).map(quiz => <Card variant="outlined" key={quiz._id}><CardContent><Stack spacing={2}><Typography variant="h6">{quiz.title}</Typography><Typography>{quiz.description}</Typography><Typography variant="caption">Practice only: answers and results are not stored by the server.</Typography>{quiz.questions.map((question, index) => <Box key={index}><Typography>{index + 1}. {question.prompt}</Typography><TextField fullWidth select label="Answer" value={answers[quiz._id + ':' + index] ?? ''} onChange={e => setAnswers(prev => ({ ...prev, [quiz._id + ':' + index]: e.target.value }))} sx={{ mt: 1 }}><MenuItem value="">Select answer</MenuItem>{(question.options || []).map((option, i) => <MenuItem key={i} value={String(i)}>{option}</MenuItem>)}</TextField></Box>)}<Button variant="outlined" onClick={() => checkQuiz(quiz)} disabled={!quiz.questions.length}>Check practice answers</Button>{quizResult[quiz._id] && <Alert severity="info">{quizResult[quiz._id]}</Alert>}{canManage && <Stack direction="row" spacing={1}><Button onClick={() => beginEdit('quiz', quiz)}>Edit</Button><Button color="error" disabled={busy} onClick={() => remove('quiz', quiz._id)}>Delete</Button></Stack>}</Stack></CardContent></Card>)}
+        {lectures.filter(l => l.module === mod._id).map(lecture => <Card variant="outlined" key={lecture._id}><CardContent><Stack spacing={2}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={1}>
+            <Box><Typography variant="subtitle1" fontWeight={700}>{lecture.title}</Typography><Typography variant="caption" color="text.secondary">{lecture.durationMinutes} min · {lecture.description}</Typography></Box>
+            {completedLectures.includes(lecture._id) && <Chip size="small" color="success" label="Completed this session" />}
+          </Stack>
+          {isAuthenticated && enrollment ? <Stack direction="row" spacing={1}>
+            <Button size="small" variant={activeLecture === lecture._id ? 'outlined' : 'contained'} onClick={() => startLecture(lecture)}>{activeLecture === lecture._id ? 'Restart lecture' : 'Start lecture'}</Button>
+            {activeLecture === lecture._id && <Button size="small" color="success" variant="outlined" onClick={() => void completeLecture(lecture)}>Mark as completed</Button>}
+          </Stack> : <Typography variant="body2" color="text.secondary">Enroll and sign in to start this lecture.</Typography>}
+          {activeLecture === lecture._id && <Box sx={{ p: 2, bgcolor: 'action.hover', borderRadius: 2 }}>
+            <Typography variant="h6" gutterBottom>Lesson content</Typography>
+            <Typography sx={{ whiteSpace: 'pre-wrap' }}>{lecture.content || 'No lesson content has been added yet. Contact your trainer.'}</Typography>
+            {lecture.resources?.map(url => <Typography key={url} variant="body2" sx={{ mt: 1 }}><a href={url} target="_blank" rel="noopener noreferrer">{url}</a></Typography>)}
+          </Box>}
+          {canManage && <Stack direction="row" spacing={1}><Button onClick={() => beginEdit('lecture', lecture)}>Edit</Button><Button color="error" disabled={busy} onClick={() => remove('lecture', lecture._id)}>Delete</Button></Stack>}
+        </Stack></CardContent></Card>)}
+                {quizzes.filter(q => q.module === mod._id).map(quiz => <Card variant="outlined" key={quiz._id}><CardContent><Stack spacing={2}><Typography variant="h6">{quiz.title}</Typography><Typography>{quiz.description}</Typography><Typography variant="caption">Practice only: answers and results are not stored by the server.</Typography>{quiz.questions.map((question, index) => <Box key={index}><Typography>{index + 1}. {question.prompt}</Typography><TextField fullWidth select label="Answer" value={answers[quiz._id + ':' + index] ?? ''} onChange={e => setAnswers(prev => ({ ...prev, [quiz._id + ':' + index]: e.target.value }))} sx={{ mt: 1 }}><MenuItem value="">Select answer</MenuItem>{(question.options || []).map((option, i) => <MenuItem key={i} value={String(i)}>{option}</MenuItem>)}</TextField></Box>)}<Button variant="outlined" onClick={() => checkQuiz(quiz)} disabled={!quiz.questions.length}>Check practice answers</Button>{quizResult[quiz._id] && <Alert severity="info">{quizResult[quiz._id]}</Alert>}{canManage && <Stack direction="row" spacing={1}><Button onClick={() => beginEdit('quiz', quiz)}>Edit</Button><Button color="error" disabled={busy} onClick={() => remove('quiz', quiz._id)}>Delete</Button></Stack>}</Stack></CardContent></Card>)}
         {canManage && <Stack direction="row" spacing={1}><Button onClick={() => beginEdit('module', mod)}>Edit module</Button><Button color="error" disabled={busy} onClick={() => remove('module', mod._id)}>Delete module</Button><Button onClick={() => { beginEdit('lecture'); setForm(prev => ({ ...prev, module: mod._id })) }}>Add lecture</Button><Button onClick={() => { beginEdit('quiz'); setForm(prev => ({ ...prev, module: mod._id })) }}>Add quiz</Button></Stack>}
       </Stack></AccordionDetails></Accordion>)}
       {canManage && <Card><CardContent><Stack spacing={2}><Typography variant="h5">Manage course content</Typography><Stack direction="row" spacing={1}>{(['module', 'lecture', 'quiz'] as Kind[]).map(k => <Button key={k} variant={kind === k ? 'contained' : 'outlined'} onClick={() => beginEdit(k)}>New {k}</Button>)}</Stack><Divider /><Typography variant="h6">{editing ? 'Edit' : 'Create'} {kind}</Typography><TextField label="Title" required value={form.title} onChange={e => setForm({ ...form, title: e.target.value })} /><TextField label="Translation key (optional)" value={form.labelKey} onChange={e => setForm({ ...form, labelKey: e.target.value })} /><TextField label="Description" multiline minRows={2} value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} /><TextField label="Order" type="number" value={form.order} onChange={e => setForm({ ...form, order: Number(e.target.value) })} />{kind !== 'module' && <TextField select label="Module" value={form.module} onChange={e => setForm({ ...form, module: e.target.value })}>{modules.map(m => <MenuItem key={m._id} value={m._id}>{m.title}</MenuItem>)}</TextField>}{kind === 'lecture' && <><TextField label="Lecture content" multiline minRows={5} value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} /><TextField label="Resources (one URL per line)" multiline minRows={2} value={form.resources} onChange={e => setForm({ ...form, resources: e.target.value })} /><TextField label="Duration (minutes)" type="number" value={form.durationMinutes} onChange={e => setForm({ ...form, durationMinutes: Number(e.target.value) })} /></>}{kind === 'quiz' && <><TextField label="Passing score (%)" type="number" value={form.passingScore} onChange={e => setForm({ ...form, passingScore: Number(e.target.value) })} /><TextField label="Questions (JSON array)" multiline minRows={6} value={form.questions} onChange={e => setForm({ ...form, questions: e.target.value })} helperText={'Example: [{"prompt":"Question?","type":"multiple_choice","options":["A","B"],"answer":0,"points":1}]'} /></>}<Stack direction="row" spacing={1}><Button variant="contained" disabled={busy || !form.title || (kind !== 'module' && !form.module)} onClick={save}>{editing ? 'Save changes' : 'Create ' + kind}</Button>{editing && <Button onClick={() => beginEdit(kind)}>Cancel editing</Button>}</Stack></Stack></CardContent></Card>}
