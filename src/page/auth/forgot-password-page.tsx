@@ -1,3 +1,4 @@
+import { transl } from 'lib/tool'
 import { useState } from 'react'
 import { Alert, Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
@@ -16,11 +17,11 @@ export default function ForgotPasswordPage() {
     catch (error) { setError(errorMessage(error)) } finally { setBusy(false) }
   }
   return <Card sx={{ width: '100%', maxWidth: 520 }}><CardContent><Stack spacing={3}>
-    <Typography variant="h4">Forgot password</Typography>
-    {done ? <Alert severity="success">If this account is eligible, password reset instructions will be emailed. Check your inbox and spam folder.</Alert> : <Stack component="form" spacing={2} onSubmit={event => void submit(event)}>
-      {error && <Alert severity="error">{error}</Alert>}<TextField required label="Email" type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} inputProps={{ maxLength: 254 }} />
-      <Button type="submit" variant="contained" disabled={busy}>{busy ? 'Sending…' : 'Request reset link'}</Button>
+    <Typography variant="h4">{transl('security.forgot')}</Typography>
+    {done ? <Alert severity="success">{transl('security.forgot_done')}</Alert> : <Stack component="form" spacing={2} onSubmit={event => void submit(event)}>
+      {error && <Alert severity="error">{error}</Alert>}<TextField required label={transl('admin_console.email')} type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} inputProps={{ maxLength: 254 }} />
+      <Button type="submit" variant="contained" disabled={busy}>{busy ? transl('security.sending') : transl('security.request_reset')}</Button>
     </Stack>}
-    <Button component={Link} to={PATH.AUTH.LOG_IN}>Back to sign in</Button>
+    <Button component={Link} to={PATH.AUTH.LOG_IN}>{transl('security.back_signin')}</Button>
   </Stack></CardContent></Card>
 }

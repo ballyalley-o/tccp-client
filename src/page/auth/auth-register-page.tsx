@@ -22,7 +22,7 @@ export default function RegisterPage() {
   })
   return <AuthPanel wide><Card><CardContent><Stack component="form" spacing={3} onSubmit={submit}>
     <FormTitle variant="h1">{transl('create_account')}</FormTitle>
-    <Alert severity="info">New accounts are registered as students. Trainers join through an administrator’s invitation.</Alert>
+    <Alert severity="info">{transl('security.student_registration')}</Alert>
     {error && <Alert severity="error">{error}</Alert>}
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
       <FormTextField control={form.control} name="firstname" label={transl('firstname')} required fullWidth />
@@ -30,7 +30,7 @@ export default function RegisterPage() {
     </Stack>
     <FormTextField control={form.control} name="username" label={transl('username')} required autoComplete="username" />
     <FormTextField control={form.control} name="email" label={transl('email')} required type="email" autoComplete="email" />
-    <FormPasswordField control={form.control} name="password" label={transl('password')} required autoComplete="new-password" helperText="At least 12 characters, at most 72 UTF-8 bytes." />
+    <FormPasswordField control={form.control} name="password" label={transl('password')} required autoComplete="new-password" helperText={transl('security.password_help')} />
     <Button type="submit" variant="contained" disabled={status === 'loading'}>{transl('create_account')}</Button>
     <Button component={RouterLink} to={PATH.AUTH.LOG_IN}>{transl('log_in_instead')}</Button>
   </Stack></CardContent></Card></AuthPanel>

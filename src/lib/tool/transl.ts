@@ -3,15 +3,7 @@ import { ACTIVE_LOCALE_KEY }      from 'config/locale.config'
 
 type   SharedLocaleKey = Parameters<typeof sharedTransl>[0]
 type   ClientLocale    = AppLocale['client']
-// These connection messages were added to the client after the reachable shared
-// locale revision. Keep them typed until they are added to the shared catalog.
-const connectionMessages = {
-  'error.offline': 'You appear to be offline. Check your connection.',
-  'error.server_unavailable': 'The server is unavailable. Please try again.',
-  'error.request_timeout': 'The request timed out. Please try again.',
-  'message.connection_restored': 'Connection restored.'
-} as const
-export type LocaleKey = NestedKeys<ClientLocale> | keyof typeof connectionMessages
+export type LocaleKey = NestedKeys<ClientLocale>
 /**
  * Retrieves a localized message based on the provided key and optional parameters.
  *
@@ -29,5 +21,5 @@ export type LocaleKey = NestedKeys<ClientLocale> | keyof typeof connectionMessag
  *          the message is not found or is not a string.
  */
 export const transl = (key: LocaleKey, params?: LocaleParams, locale: LocaleLang = ACTIVE_LOCALE_KEY): string =>
-  key in connectionMessages ? connectionMessages[key as keyof typeof connectionMessages] : sharedTransl(`client.${key}` as SharedLocaleKey, params, locale)
+  sharedTransl(`client.${key}` as SharedLocaleKey, params, locale)
 

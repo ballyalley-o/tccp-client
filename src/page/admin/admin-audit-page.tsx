@@ -1,3 +1,6 @@
+import { auditActionLabel, statusLabel, paginationLabel } from 'lib/admin/labels'
+import { ACTIVE_LOCALE_KEY } from 'config/locale.config'
+import { transl } from 'lib/tool'
 import AdminTableContainer from './components/admin-table-container'
 import { useEffect, useState } from 'react'
 import { Alert, Button, CircularProgress, Pagination, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
@@ -23,21 +26,21 @@ export default function AdminAuditPage() {
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
   }, [token, page, target, reload])
-  return <Stack spacing={3}><Typography variant="h4">Security audit history</Typography>
+  return <Stack spacing={3}><Typography variant="h4">{transl('admin_console.audit_title')}</Typography>
     <Stack component="form" direction="row" spacing={2} onSubmit={event => { event.preventDefault(); setTarget(draft.trim()); setPage(1) }}>
-      <TextField label="Filter by target ID" value={draft} onChange={event => setDraft(event.target.value)} inputProps={{ maxLength: 100 }} fullWidth /><Button type="submit">Filter</Button>
+      <TextField label={transl('admin_console.filter_target')} value={draft} onChange={event => setDraft(event.target.value)} inputProps={{ maxLength: 100 }} fullWidth /><Button type="submit">{transl('admin_console.filter')}</Button>
     </Stack>
-    {error && <Alert severity="error" action={<Button onClick={() => setReload(n => n + 1)}>Retry</Button>}>{error}</Alert>}
-    {loading ? <CircularProgress aria-label="Loading audit history" /> : data && <>
-      <AdminTableContainer><Table aria-label="Security audit history"><TableHead><TableRow>{['When', 'Action', 'Actor', 'Target', 'Change / reason'].map(label => <TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
-        {data.data.map(event => <TableRow key={event._id}><TableCell>{new Date(event.createdAt).toLocaleString()}</TableCell><TableCell>{event.action}</TableCell><TableCell>{event.actor || 'Unauthenticated request'}</TableCell><TableCell>{event.target}</TableCell><TableCell>
+    {error && <Alert severity="error" action={<Button onClick={() => setReload(n => n + 1)}>{transl('admin_console.retry')}</Button>}>{error}</Alert>}
+    {loading ? <CircularProgress aria-label={transl('admin_console.loading_audit')} /> : data && <>
+      <AdminTableContainer><Table aria-label={transl('admin_console.audit_title')}><TableHead><TableRow>{[transl('admin_console.when'), transl('admin_console.action'), transl('admin_console.actor'), transl('admin_console.target'), transl('admin_console.change_reason')].map(label => <TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>
+        {data.data.map(event => <TableRow key={event._id}><TableCell>{new Date(event.createdAt).toLocaleString(ACTIVE_LOCALE_KEY)}</TableCell><TableCell>{auditActionLabel(event.action)}</TableCell><TableCell>{event.actor || transl('admin_console.unauthenticated')}</TableCell><TableCell>{event.target}</TableCell><TableCell>
           {event.details?.reason}<Typography variant="body2">{event.details?.email}</Typography>
-          {event.details?.before && <Typography variant="caption" display="block">Before: {event.details.before.status} {event.details.before.role}</Typography>}
-          {event.details?.after && <Typography variant="caption" display="block">After: {event.details.after.status} {event.details.after.role}</Typography>}
+          {event.details?.before && <Typography variant="caption" display="block">{transl('admin_console.before')} {event.details.before.status ? statusLabel(event.details.before.status) : ''} {event.details.before.role}</Typography>}
+          {event.details?.after && <Typography variant="caption" display="block">{transl('admin_console.after')} {event.details.after.status ? statusLabel(event.details.after.status) : ''} {event.details.after.role}</Typography>}
         </TableCell></TableRow>)}
-        {data.data.length === 0 && <TableRow><TableCell colSpan={5}>No audit events match.</TableCell></TableRow>}
+        {data.data.length === 0 && <TableRow><TableCell colSpan={5}>{transl('admin_console.no_audit')}</TableCell></TableRow>}
       </TableBody></Table></AdminTableContainer>
-      <Pagination count={Math.max(1, data.pagination.pages)} page={page} onChange={(_event, next) => setPage(next)} />
+      <Pagination getItemAriaLabel={paginationLabel} count={Math.max(1, data.pagination.pages)} page={page} onChange={(_event, next) => setPage(next)} />
     </>}
   </Stack>
 }

@@ -1,3 +1,4 @@
+import { statusLabel } from 'lib/admin/labels'
 import { Box, Chip, type ChipProps } from '@mui/material'
 import { alpha } from '@mui/material/styles'
 
@@ -8,7 +9,7 @@ const colors: Record<string, ChipProps['color']> = {
 }
 export default function AdminStatusChip({ status }: { status: string }) {
   const color = colors[status] || 'default'
-  const label = status.replaceAll('_', ' ').replace(/^./, letter => letter.toUpperCase())
+  const label = statusLabel(status)
   return <Chip
     size="small"
     color={color}

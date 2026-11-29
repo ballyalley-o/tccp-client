@@ -24,7 +24,6 @@ export const canManage = (user: { role: unknown } | null | undefined) => {
   return typeof role === 'object' && role !== null && 'actions' in role && Array.isArray(role.actions) && role.actions.includes('manage:any')
 }
 export const userLabel = (user: AdminUser) => [user.firstname, user.lastname].filter(Boolean).join(' ') || user.username
-export const roleLabel = (role: AdminUser['role']) => typeof role === 'object' && role ? role.label || role.name : role || 'Unassigned'
 export const reasonValid = (reason: string) => reason.trim().length >= 3 && reason.trim().length <= 500
 
 // Capture once before React effects/router/telemetry run. Remove the bearer
