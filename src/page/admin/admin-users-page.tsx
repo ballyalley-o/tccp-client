@@ -1,5 +1,7 @@
+import AdminStatusChip from './components/admin-status-chip'
+import AdminTableContainer from './components/admin-table-container'
 import { useEffect, useState } from 'react'
-import { Alert, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Pagination, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, Avatar, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Pagination, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { useAppDispatch, useAppSelector } from 'app/hook'
 import { clearSession } from 'app/store/slice/auth/auth-slice'
 import { asQueryString } from 'lib/api'
@@ -74,19 +76,22 @@ export default function AdminUsersPage({ security = false }: { security?: boolea
     {error && <Alert severity="error" action={<Button onClick={() => setReload(n => n + 1)}>Retry</Button>}>{error}</Alert>}
     {loading ? <CircularProgress aria-label="Loading users" /> : result && <>
       <Typography variant="body2">{result.pagination.total} accounts</Typography>
-      <TableContainer><Table aria-label="User directory"><TableHead><TableRow>{['User', 'Email', 'Role', 'Status', 'Actions'].map(title => <TableCell key={title}>{title}</TableCell>)}</TableRow></TableHead>
+      <AdminTableContainer><Table aria-label="User directory"><TableHead><TableRow>{['User', 'Email', 'Role', 'Status', 'Actions'].map(title => <TableCell key={title}>{title}</TableCell>)}</TableRow></TableHead>
         <TableBody>{result.data.map(user => {
           const editable = ['active', 'suspended'].includes(user.status)
           const self = user._id === currentId
-          return <TableRow key={user._id}><TableCell>{userLabel(user)}{self ? ' (you)' : ''}<Typography variant="caption" display="block">{user.username}</Typography></TableCell><TableCell>{user.email}</TableCell><TableCell>{roleLabel(user.role)}</TableCell><TableCell>{user.status.replaceAll('_', ' ')}</TableCell>
-            <TableCell><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
+          return <TableRow key={user._id}><TableCell><Stack direction="row" spacing={1.5} alignItems="center">
+              <Avatar sx={{ width: 36, height: 36, bgcolor: 'action.selected', color: 'primary.main', fontSize: '0.875rem', fontWeight: 700 }}>{userLabel(user).slice(0, 2).toUpperCase()}</Avatar>
+              <Stack><Typography variant="body2" fontWeight={600}>{userLabel(user)}{self ? ' (you)' : ''}</Typography><Typography variant="caption" color="text.secondary">@{user.username}</Typography></Stack>
+            </Stack></TableCell><TableCell><Typography variant="body2" color="text.secondary">{user.email}</Typography></TableCell><TableCell><Typography variant="body2" fontWeight={500}>{roleLabel(user.role)}</Typography></TableCell><TableCell><AdminStatusChip status={user.status} /></TableCell>
+            <TableCell><Stack direction="row" useFlexGap flexWrap="wrap" gap={0.5}>
               {!security && <Button size="small" disabled={!editable || self} onClick={() => open(user, 'role')}>Assign role</Button>}
               <Button size="small" disabled={!editable || self} onClick={() => open(user, 'status')}>{user.status === 'active' ? 'Suspend' : 'Reactivate'}</Button>
               <Button size="small" disabled={user.status !== 'active'} onClick={() => open(user, 'password-reset')}>Password reset</Button>
               <Button size="small" disabled={!editable} onClick={() => open(user, 'revoke-sessions')}>Revoke sessions</Button>
             </Stack></TableCell></TableRow>
         })}{result.data.length === 0 && <TableRow><TableCell colSpan={5}>No accounts match these filters.</TableCell></TableRow>}</TableBody>
-      </Table></TableContainer>
+      </Table></AdminTableContainer>
       <Pagination count={Math.max(1, result.pagination.pages)} page={page} onChange={(_event, next) => setPage(next)} aria-label="User pages" />
     </>}
     <Dialog open={Boolean(selected)} onClose={() => { if (!busy) setSelected(null) }} fullWidth maxWidth="sm">

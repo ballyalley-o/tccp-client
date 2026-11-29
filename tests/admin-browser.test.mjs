@@ -130,7 +130,7 @@ test('trainer invitations can be sent, renewed and revoked', async () => {
     await f.page.getByRole('button', { name: 'Revoke', exact: true }).click()
     await f.page.getByRole('dialog').getByLabel(/^Reason/).fill('Cancel onboarding')
     await f.page.getByRole('button', { name: 'Confirm', exact: true }).click()
-    await f.page.getByRole('cell', { name: 'revoked', exact: true }).waitFor()
+    await f.page.getByRole('cell', { name: 'Revoked', exact: true }).waitFor()
     assert.equal(f.calls.filter(c => c.path.endsWith('/resend')).length, 1)
     assert.deepEqual(f.errors, [])
     await f.page.screenshot({ path: 'test-results/invitations-desktop.png', fullPage: true })
