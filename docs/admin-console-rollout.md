@@ -96,6 +96,9 @@ invitation lifecycle, token-page acceptance/reset, authorization/session expiry,
 audit filtering and student-only registration. Screenshots are saved as a CI
 artifact for visual review. The browser runner is installed ephemerally in CI;
 local browser verification additionally requires Playwright and Chromium.
+Administrative mutations allow up to 45 seconds for SMTP-backed actions and are
+never automatically retried. If a result times out, inspect the list/audit history
+before retrying because the server may have completed the action.
 
 The client previously referenced an unavailable i18n commit. This change pins the
 reachable `d077afa4f88f7bf0aaf41f0eb29673fc45ebd100` revision already used by the
@@ -107,6 +110,8 @@ Actual deployment, production database initialization, credential configuration,
 real email delivery and live end-to-end acceptance must be performed/verified on
 your hosting environment. This PR does not have production credentials or change
 live infrastructure. The server's existing dependency-audit findings remain a
-separate rollout risk. MFA, permission-definition editing, account deletion,
+separate rollout risk. The client CI installation also reports 20 existing
+dependency findings (1 low, 11 moderate, 8 high); broad dependency upgrades are
+not bundled into this feature change. MFA, permission-definition editing, account deletion,
 email changes, automatic email retries and distributed rate limiting remain
 outside this client implementation.
