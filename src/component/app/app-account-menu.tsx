@@ -36,7 +36,7 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
     navigate(PATH.ROOT)
   }
 
-  const NAV_FILTERED = NAV.USER.filter(item => item.id === 'admin' ? canManage(user) : !item.role || item.role.includes(getUserRole(user))).map((item) => {
+  const NAV_FILTERED = NAV.USER.filter(item => item.id === 'admin' ? canManage(user) : ['account', 'setting', 'log-out'].includes(item.id) || !item.role || item.role.includes(getUserRole(user))).map((item) => {
     if (item.id === 'log-out') {
       return { ...item, onClick: handleLogout }
     }

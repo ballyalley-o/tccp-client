@@ -98,7 +98,9 @@ local browser verification additionally requires Playwright and Chromium.
 
 The client previously referenced an unavailable i18n commit. This change pins the
 reachable `d077afa4f88f7bf0aaf41f0eb29673fc45ebd100` revision already used by the
-server; no translation source is vendored or edited.
+server; no shared translation source is vendored or edited. The four newer
+connection-banner messages have typed English fallbacks in the client until the
+shared catalog includes them.
 
 Actual deployment, production database initialization, credential configuration,
 real email delivery and live end-to-end acceptance must be performed/verified on
