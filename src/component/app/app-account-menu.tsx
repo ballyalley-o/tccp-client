@@ -1,3 +1,4 @@
+import { canManage } from 'lib/admin/contracts'
 import { Fragment, useState, type MouseEvent }                                           from 'react'
 import type { User }                                                                     from 'types/model'
 import { NAV }                                                                           from 'config/nav.config'
@@ -35,7 +36,7 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
     navigate(PATH.ROOT)
   }
 
-  const NAV_FILTERED = NAV.USER.map((item) => {
+  const NAV_FILTERED = NAV.USER.filter(item => item.id === 'admin' ? canManage(user) : ['account', 'setting', 'log-out'].includes(item.id) || !item.role || item.role.includes(getUserRole(user))).map((item) => {
     if (item.id === 'log-out') {
       return { ...item, onClick: handleLogout }
     }
@@ -75,7 +76,7 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
           const Icon     = _i.icon
           const isLogout = _i.id === 'log-out'
           return (
-            <MenuItem component={!isLogout ? RouterLink : 'li'} to={_i.href} onClick={_i.onClick}>
+            <MenuItem key={_i.id} component={!isLogout ? RouterLink : 'li'} to={_i.href} onClick={_i.onClick}>
               <ListItemIcon>{Icon && <Icon fontSize={'small'} />}</ListItemIcon>
               {transl(_i.label)}
             </MenuItem>
@@ -86,3 +87,4 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
 }
 
 export default AppAccountMenu
+

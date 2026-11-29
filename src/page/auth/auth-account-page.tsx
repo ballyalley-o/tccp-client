@@ -47,13 +47,14 @@ const AuthAccountPage = () => {
 
             <Stack spacing={1}>
               {user && FIELD.ACCOUNT(user).map((_u) => (
-                <Typography>
+                <Typography key={_u.label}>
                   <strong>{transl(_u.label)}:</strong> {_u.value}
                 </Typography>
               ))}
             </Stack>
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
+              <Button component={RouterLink} to={PATH.AUTH.ACCOUNT.UPDATE} variant="outlined">Edit profile</Button>
               <Button component={RouterLink} to={PATH.AUTH.SETTING} startIcon={<SettingsIcon />} variant={'contained'}>
                 {transl('nav.user.setting')}
               </Button>
@@ -71,3 +72,4 @@ const AuthAccountPage = () => {
 }
 
 export default AuthAccountPage
+

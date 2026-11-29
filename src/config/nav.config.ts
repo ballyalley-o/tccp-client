@@ -8,7 +8,6 @@ import BootcampIcon                                                             
 import CourseIcon from '@mui/icons-material/MenuBookSharp'
 import DashboardIcon                                                                       from '@mui/icons-material/Dashboard'
 import AdminPanelIcon                                                                      from '@mui/icons-material/AdminPanelSettingsSharp'
-import UsersIcon                                                                           from '@mui/icons-material/PeopleSharp'
 
 type NavItemType = {
     id       : string

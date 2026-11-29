@@ -74,8 +74,8 @@ const AuthSettingPage = () => {
               label={transl(_FORM_KEY.EMAIL as LocaleKey)}
               type={_FORM_KEY.EMAIL}
               value={form.email}
-              onChange={(event) => setForm({ ...form, email: event.target.value })}
-              required
+              disabled
+              helperText="Email changes require a separate verification workflow."
             />
             <TextField label={transl('location')} value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} />
             <TextField label={transl('avatar_url')} value={form.avatar} onChange={(event) => setForm({ ...form, avatar: event.target.value })} />
@@ -91,3 +91,4 @@ const AuthSettingPage = () => {
 }
 
 export default AuthSettingPage
+

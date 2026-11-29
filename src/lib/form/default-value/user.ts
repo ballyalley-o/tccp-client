@@ -11,8 +11,6 @@ export const registerUserDefaultValue =  () => {
         username    : '',
         email       : '',
         password    : '',
-        role        : '',
-        organization: '',
    }
 }
 
@@ -26,3 +24,4 @@ export const updateUserDefaultValue = (user?: User) => {
         avatar   : user?.avatar || '',
     }
 }
+

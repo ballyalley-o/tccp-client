@@ -23,6 +23,9 @@ export const PATH = {
   DASHBOARD: pathBuilder(_DASHBOARD),
   ADMIN: {
     ROOT    : pathBuilder(_ADMIN),
+    INVITATIONS: pathBuilder(_ADMIN, 'trainer-invitations'),
+    SECURITY: pathBuilder(_ADMIN, 'security'),
+    AUDIT: pathBuilder(_ADMIN, 'audit-logs'),
     USER    : pathBuilder(_ADMIN, _USER),
     BOOTCAMP: pathBuilder(_ADMIN, _BOOTCAMP)
   },
@@ -32,6 +35,9 @@ export const PATH = {
       ROOT  : pathBuilder(_AUTH, _ACCOUNT),
       UPDATE: pathBuilder(_AUTH, _ACCOUNT, 'update')
     },
+    FORGOT_PASSWORD: pathBuilder(_AUTH, 'forgot-password'),
+    RESET_PASSWORD: pathBuilder(_AUTH, 'reset-password'),
+    ACCEPT_INVITATION: pathBuilder(_AUTH, 'accept-trainer-invitation'),
     LOG_IN  : pathBuilder(_AUTH, 'log-in'),
     LOG_OUT : pathBuilder(_AUTH, 'log-out'),
     MANAGE  : pathBuilder(_AUTH, 'manage'),
@@ -47,3 +53,4 @@ export const PATH = {
     DETAIL: pathBuilder(_COURSE, ':courseId'),
   },
 }
+

@@ -26,9 +26,7 @@ export const register = createAsyncThunk('auth/register', async (credentials: Re
     username : credentials.username.trim(),
     email    : credentials.email.trim(),
     password : credentials.password,
-    role     : credentials.role,
     ...(credentials.lastname?.trim() ? { lastname: credentials.lastname.trim() } : {}),
-    ...(credentials.organization?.trim() ? { organization: credentials.organization.trim() } : {}),
   }
 
   return apiRequest<ApiSingle<User>>('/auth/register', {
@@ -50,12 +48,11 @@ export const updateAccount = createAsyncThunk('auth/updateAccount', async (accou
     ...(account.firstname?.trim() ? { firstname: account.firstname.trim() } : {}),
     ...(account.lastname?.trim() ? { lastname: account.lastname.trim() } : {}),
     ...(account.username?.trim() ? { username: account.username.trim() } : {}),
-    ...(account.email?.trim() ? { email: account.email.trim() } : {}),
     ...(account.location?.trim() ? { location: account.location.trim() } : {}),
     ...(account.avatar?.trim() ? { avatar: account.avatar.trim() } : {}),
   }
 
-  return apiRequest<ApiSingle<User>>('/auth/update', {
+  return apiRequest<ApiSingle<User>>('/auth/account/update', {
     method: 'PUT',
     token : state.auth.token,
     body  : JSON.stringify(payload)
@@ -72,6 +69,9 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    clearBearerToken(state) {
+      state.token = null
+    },
     clearAuthError(state) {
       state.error = null
     },
@@ -159,5 +159,6 @@ const authSlice = createSlice({
   }
 })
 
-export const { clearAuthError, clearSession } = authSlice.actions
+export const { clearAuthError, clearSession, clearBearerToken } = authSlice.actions
 export default authSlice.reducer
+
