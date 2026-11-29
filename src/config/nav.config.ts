@@ -54,33 +54,17 @@ export const NAV: NavType = {
             icon : CourseIcon,
             role: ['student', 'user', 'trainer', 'admin']
         },
+
+    ],
+    USER  : [
         {
             id   : 'admin',
             label: 'admin',
             value: 'admin',
             href : PATH.ADMIN.ROOT,
             icon : AdminPanelIcon,
-            role: ['admin'],
-            children: [
-                {
-                    id   : 'user',
-                    label: 'users',
-                    value: 'user',
-                    href : PATH.ADMIN.USER,
-                    icon : UsersIcon,
-                    role : ['admin']
-                },
-                {
-                    id   : 'bootcamp',
-                    label: 'nav.bootcamps',
-                    href : PATH.ADMIN.BOOTCAMP,
-                    icon : BootcampIcon,
-                    role : ['admin']
-                }
-            ]
-        }
-    ],
-    USER  : [
+            role : ['admin']
+        },
         {
             id   : 'account',
             label: 'nav.user.account',
