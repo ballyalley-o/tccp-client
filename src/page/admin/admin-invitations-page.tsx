@@ -1,5 +1,7 @@
+import AdminStatusChip from './components/admin-status-chip'
+import AdminTableContainer from './components/admin-table-container'
 import { useEffect, useState } from 'react'
-import { Alert, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Pagination, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material'
+import { Alert, Button, Card, CardContent, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, Pagination, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { useAppSelector } from 'app/hook'
 import { adminRequest, errorMessage, mutation } from 'lib/admin/api'
 import { invitationStatus, reasonValid, type AdminList, type Invitation } from 'lib/admin/contracts'
@@ -65,11 +67,11 @@ export default function AdminInvitationsPage() {
     </Stack></CardContent></Card>
     {error && <Alert severity="error" action={<Button onClick={() => setReload(n => n + 1)}>Retry</Button>}>{error}</Alert>}
     {loading ? <CircularProgress aria-label="Loading invitations" /> : result && <>
-      <TableContainer><Table aria-label="Trainer invitations"><TableHead><TableRow>{['Trainer', 'Status', 'Expires', 'Actions'].map(title => <TableCell key={title}>{title}</TableCell>)}</TableRow></TableHead><TableBody>
-        {result.data.map(invitation => <TableRow key={invitation._id}><TableCell>{invitation.firstname} {invitation.lastname}<Typography variant="body2">{invitation.email}</Typography></TableCell><TableCell>{invitationStatus(invitation, now)}</TableCell><TableCell>{new Date(invitation.expiresAt).toLocaleString()}</TableCell>
+      <AdminTableContainer><Table aria-label="Trainer invitations"><TableHead><TableRow>{['Trainer', 'Status', 'Expires', 'Actions'].map(title => <TableCell key={title}>{title}</TableCell>)}</TableRow></TableHead><TableBody>
+        {result.data.map(invitation => <TableRow key={invitation._id}><TableCell><Typography variant="body2" fontWeight={600}>{invitation.firstname} {invitation.lastname}</Typography><Typography variant="caption" color="text.secondary">{invitation.email}</Typography></TableCell><TableCell><AdminStatusChip status={invitationStatus(invitation, now)} /></TableCell><TableCell><Typography variant="body2">{new Date(invitation.expiresAt).toLocaleDateString()}</Typography><Typography variant="caption" color="text.secondary">{new Date(invitation.expiresAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</Typography></TableCell>
           <TableCell>{['pending', 'sent', 'failed'].includes(invitation.state) && <Stack direction="row" spacing={1}>{(['resend', 'revoke'] as const).map(type => <Button key={type} disabled={busy} onClick={() => { setAction({ invitation, type }); setReason(''); setActionError('') }}>{type === 'resend' ? 'Resend / renew' : 'Revoke'}</Button>)}</Stack>}</TableCell></TableRow>)}
         {result.data.length === 0 && <TableRow><TableCell colSpan={4}>No invitations yet.</TableCell></TableRow>}
-      </TableBody></Table></TableContainer>
+      </TableBody></Table></AdminTableContainer>
       <Pagination count={Math.max(1, result.pagination.pages)} page={page} onChange={(_event, next) => setPage(next)} aria-label="Invitation pages" />
     </>}
     <Dialog open={Boolean(action)} onClose={() => { if (!busy) setAction(null) }} fullWidth maxWidth="sm"><DialogTitle>{action?.type === 'resend' ? 'Send a replacement invitation' : 'Revoke invitation'}</DialogTitle>
