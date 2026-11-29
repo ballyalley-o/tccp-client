@@ -17,3 +17,12 @@ export const CourseWorkspacePage = Loadable(lazy(() => import('page/course/cours
 export const BootcampCourseCms = Loadable(lazy(() => import('page/manage/bootcamp-course-cms')))
 
 export const AdminOverviewPage = Loadable(lazy(() => import('page/manage/admin-overview-page')))
+
+
+export const AdminLayout = Loadable(lazy(() => import('page/admin/admin-layout')))
+export const AdminUsersPage = Loadable(lazy(() => import('page/admin/admin-users-page')))
+export const AdminInvitationsPage = Loadable(lazy(() => import('page/admin/admin-invitations-page')))
+export const AdminAuditPage = Loadable(lazy(() => import('page/admin/admin-audit-page')))
+export const SecurityTokenPage = Loadable(lazy(() => import('page/auth/security-token-page')))
+export const ForgotPasswordPage = Loadable(lazy(() => import('page/auth/forgot-password-page')))
+export const AccountSecurityPage = Loadable(lazy(() => import('page/auth/account-security-page')))

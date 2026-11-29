@@ -1,0 +1,33 @@
+name: Client checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Lint changed application code
+        run: npx eslint src/page/admin src/page/auth/security-token-page.tsx src/page/auth/forgot-password-page.tsx src/page/auth/account-security-page.tsx src/page/auth/auth-register-page.tsx src/lib/admin src/lib/security-token.ts
+      - name: Install browser test runner
+        run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: admin-browser-evidence
+          path: test-results/

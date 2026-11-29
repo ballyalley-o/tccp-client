@@ -52,6 +52,7 @@ const LogInPage = () => {
                 {formatText(transl('log_in'), 'uppercase')}
               </Button>
             </Stack>
+            <Button component={RouterLink} to={PATH.AUTH.FORGOT_PASSWORD}>Forgot password?</Button>
             <Divider />
             <SecondaryButton component={RouterLink} to={PATH.AUTH.REGISTER} variant={'text'} color={'inherit'} disabled={status === 'loading'}>
               {formatText(transl('create_an_account'), 'uppercase')}
@@ -65,3 +66,4 @@ const LogInPage = () => {
 
 
 export default LogInPage
+

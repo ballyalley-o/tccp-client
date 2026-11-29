@@ -1,3 +1,4 @@
+import { validPassword } from 'lib/admin/contracts'
 import { z }      from 'zod'
 import { transl } from 'lib/tool'
 
@@ -6,19 +7,15 @@ export const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 })
 
-const optionalNameSchema = z.string().trim().refine(
-  (value) => value === '' || (value.length >= 3 && value.length <= 60),
-  transl('validation.default.length', { field: 'lastname', value: '?', min: 3, max: 60 })
-)
+const optionalNameSchema = z.string().trim().max(60)
 
 export const registerSchema = loginSchema.extend({
   firstname   : z.string().trim().min(3, transl('validation.default.min_length', { field: 'firstname', value: '?', min: 3 })).max(60),
   lastname    : optionalNameSchema,
-  username    : z.string().trim().min(3, transl('validation.default.min_length', { field: 'username', value: '?', min: 3})),
-  password    : z.string().min(6, 'Password must be at least 6 characters'),
-  role        : z.string().min(1, transl('validation.default.required', { field: 'role' })),
-  organization: z.string().trim(),
+  username    : z.string().trim().min(3, transl('validation.default.min_length', { field: 'username', value: '?', min: 3})).max(60).regex(/^[a-zA-Z0-9_.-]+$/, 'Use letters, numbers, underscores, dots or hyphens'),
+  password    : z.string().refine(validPassword, 'Use at least 12 characters and at most 72 UTF-8 bytes'),
 })
 
 export type LoginFormValues    = z.infer<typeof loginSchema>
 export type RegisterFormValues = z.infer<typeof registerSchema>
+
