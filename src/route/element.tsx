@@ -15,3 +15,5 @@ export const ManagePage            = Loadable(lazy(() => import('page/manage/man
 export const CourseWorkspacePage = Loadable(lazy(() => import('page/course/course-workspace-page')))
 
 export const BootcampCourseCms = Loadable(lazy(() => import('page/manage/bootcamp-course-cms')))
+
+export const AdminOverviewPage = Loadable(lazy(() => import('page/manage/admin-overview-page')))
