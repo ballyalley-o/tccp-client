@@ -1,3 +1,4 @@
+import { transl } from 'lib/tool'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppSelector } from 'app/hook'
@@ -33,7 +34,7 @@ export default function BootcampCourseCms() {
       setBootcamps(b.data || [])
       setCourses(c.data || [])
       setBootcampId(prev => prev || b.data?.[0]?._id || '')
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to load bootcamps and courses') }
+    } catch (err) { setError(err instanceof Error ? err.message : transl('bootcamp_cms.load_error')) }
     finally { setLoading(false) }
   }, [])
 
@@ -45,9 +46,9 @@ export default function BootcampCourseCms() {
     setBusy(true); setError(''); setNotice('')
     try {
       await apiRequest('/bootcamp/' + selectedBootcamp._id, { method: 'PUT', token, body: JSON.stringify(draft) })
-      setNotice('Bootcamp details saved.')
+      setNotice(transl('bootcamp_cms.saved'))
       await load()
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to update bootcamp') }
+    } catch (err) { setError(err instanceof Error ? err.message : transl('bootcamp_cms.save_error')) }
     finally { setBusy(false) }
   }
 
@@ -56,50 +57,51 @@ export default function BootcampCourseCms() {
     setBusy(true); setError(''); setNotice('')
     try {
       await apiRequest('/course/' + course._id, { method: 'PUT', token, body: JSON.stringify({ bootcamp: bootcampId }) })
-      setNotice('Assigned ' + course.title + ' to ' + selectedBootcamp?.name)
+      setNotice(transl('bootcamp_cms.assigned_notice', { course: course.title, bootcamp: selectedBootcamp?.name || '' }))
       setSelectedCourse('')
       await load()
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to assign course') }
+    } catch (err) { setError(err instanceof Error ? err.message : transl('bootcamp_cms.assign_error')) }
     finally { setBusy(false) }
   }
 
   return <Stack spacing={3}>
-    <Box><Typography variant="h4" fontWeight={700}>Bootcamp & course management</Typography><Typography color="text.secondary">Edit existing bootcamps, browse courses and manage their assignments.</Typography></Box>
+    <Box><Typography variant="h4" fontWeight={700}>{transl('bootcamp_cms.title')}</Typography><Typography color="text.secondary">{transl('bootcamp_cms.description')}</Typography></Box>
     {error && <Alert severity="error">{error}</Alert>}
     {notice && <Alert severity="success">{notice}</Alert>}
     {loading && <CircularProgress />}
-    {!loading && bootcamps.length === 0 && <Alert severity="info">No bootcamps exist yet. Create one in the trainer workspace first.</Alert>}
-    {bootcamps.length > 0 && <TextField select label="Select bootcamp to manage" fullWidth value={bootcampId} onChange={e => setBootcampId(e.target.value)}>
+    {!loading && bootcamps.length === 0 && <Alert severity="info">{transl('bootcamp_cms.empty')}</Alert>}
+    {bootcamps.length > 0 && <TextField select label={transl('bootcamp_cms.select')} fullWidth value={bootcampId} onChange={e => setBootcampId(e.target.value)}>
       {bootcamps.map(b => <MenuItem key={b._id} value={b._id}>{b.name}</MenuItem>)}
     </TextField>}
     {selectedBootcamp && draft && <Grid2 container spacing={3}>
       <Grid2 size={{ xs: 12, lg: 5 }}><Card><CardContent><Stack spacing={2}>
-        <Typography variant="h6">Edit bootcamp</Typography>
-        <TextField label="Name" value={draft.name} required onChange={e => setDraft({ ...draft, name: e.target.value })} />
-        <TextField label="Description" multiline minRows={3} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} />
-        <TextField label="Duration" value={draft.duration} onChange={e => setDraft({ ...draft, duration: e.target.value })} />
-        <TextField label="Website" value={draft.website} onChange={e => setDraft({ ...draft, website: e.target.value })} />
-        <TextField label="Email" value={draft.email} onChange={e => setDraft({ ...draft, email: e.target.value })} />
-        <TextField label="Phone" value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} />
-        <Button variant="contained" disabled={busy || !draft.name.trim()} onClick={saveBootcamp}>Save bootcamp changes</Button>
+        <Typography variant="h6">{transl('bootcamp_cms.edit')}</Typography>
+        <TextField label={transl('bootcamp_cms.name')} value={draft.name} required onChange={e => setDraft({ ...draft, name: e.target.value })} />
+        <TextField label={transl('bootcamp_cms.field_description')} multiline minRows={3} value={draft.description} onChange={e => setDraft({ ...draft, description: e.target.value })} />
+        <TextField label={transl('bootcamp_cms.duration')} value={draft.duration} onChange={e => setDraft({ ...draft, duration: e.target.value })} />
+        <TextField label={transl('bootcamp_cms.website')} value={draft.website} onChange={e => setDraft({ ...draft, website: e.target.value })} />
+        <TextField label={transl('admin_console.email')} value={draft.email} onChange={e => setDraft({ ...draft, email: e.target.value })} />
+        <TextField label={transl('bootcamp_cms.phone')} value={draft.phone} onChange={e => setDraft({ ...draft, phone: e.target.value })} />
+        <Button variant="contained" disabled={busy || !draft.name.trim()} onClick={saveBootcamp}>{transl('bootcamp_cms.save')}</Button>
       </Stack></CardContent></Card></Grid2>
       <Grid2 size={{ xs: 12, lg: 7 }}><Stack spacing={2}>
-        <Card><CardContent><Stack spacing={2}><Typography variant="h6">Courses in {selectedBootcamp.name}</Typography>
-          <Chip sx={{ alignSelf: 'start' }} label={assigned.length + ' assigned'} />
-          {assigned.length === 0 && <Alert severity="info">No courses assigned. Select an available course below.</Alert>}
-          {assigned.map(c => <Stack key={c._id} direction="row" alignItems="center" justifyContent="space-between" spacing={1}><Typography>{c.title}</Typography><Button component={Link} to={PATH.COURSE.ROOT + '/' + c._id} size="small">View</Button></Stack>)}
+        <Card><CardContent><Stack spacing={2}><Typography variant="h6">{transl('bootcamp_cms.courses_in', { name: selectedBootcamp.name })}</Typography>
+          <Chip sx={{ alignSelf: 'start' }} label={transl('bootcamp_cms.assigned_count', { count: assigned.length })} />
+          {assigned.length === 0 && <Alert severity="info">{transl('bootcamp_cms.no_courses')}</Alert>}
+          {assigned.map(c => <Stack key={c._id} direction="row" alignItems="center" justifyContent="space-between" spacing={1}><Typography>{c.title}</Typography><Button component={Link} to={PATH.COURSE.ROOT + '/' + c._id} size="small">{transl('bootcamp_cms.view')}</Button></Stack>)}
         </Stack></CardContent></Card>
-        <Card><CardContent><Stack spacing={2}><Typography variant="h6">Browse and assign a course</Typography>
-          <Typography color="text.secondary">Select an existing course, including unassigned courses or courses belonging to another bootcamp. Reassignment changes its parent bootcamp.</Typography>
-          <TextField select label="Available courses" value={selectedCourse} onChange={e => setSelectedCourse(e.target.value)} fullWidth>
-            <MenuItem value="">Choose a course</MenuItem>
-            {available.map(c => <MenuItem key={c._id} value={c._id}>{c.title} — {idOf(c.bootcamp) ? 'Assigned elsewhere' : 'Unassigned'}</MenuItem>)}
+        <Card><CardContent><Stack spacing={2}><Typography variant="h6">{transl('bootcamp_cms.browse_assign')}</Typography>
+          <Typography color="text.secondary">{transl('bootcamp_cms.assignment_help')}</Typography>
+          <TextField select label={transl('bootcamp_cms.available')} value={selectedCourse} onChange={e => setSelectedCourse(e.target.value)} fullWidth>
+            <MenuItem value="">{transl('bootcamp_cms.choose')}</MenuItem>
+            {available.map(c => <MenuItem key={c._id} value={c._id}>{c.title} — {idOf(c.bootcamp) ? transl('bootcamp_cms.elsewhere') : transl('admin_console.unassigned')}</MenuItem>)}
           </TextField>
-          <Button variant="contained" disabled={busy || !selectedCourse} onClick={() => { const c = courses.find(x => x._id === selectedCourse); if (c) void assign(c) }}>Assign to this bootcamp</Button>
+          <Button variant="contained" disabled={busy || !selectedCourse} onClick={() => { const c = courses.find(x => x._id === selectedCourse); if (c) void assign(c) }}>{transl('bootcamp_cms.assign')}</Button>
           <Divider />
-          <Button component={Link} to={PATH.COURSE.ROOT}>Browse public course catalogue</Button>
+          <Button component={Link} to={PATH.COURSE.ROOT}>{transl('bootcamp_cms.catalogue')}</Button>
         </Stack></CardContent></Card>
       </Stack></Grid2>
     </Grid2>}
   </Stack>
 }
+

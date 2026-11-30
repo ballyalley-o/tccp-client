@@ -75,7 +75,7 @@ const AuthSettingPage = () => {
               type={_FORM_KEY.EMAIL}
               value={form.email}
               disabled
-              helperText="Email changes require a separate verification workflow."
+              helperText={transl('security.email_readonly')}
             />
             <TextField label={transl('location')} value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} />
             <TextField label={transl('avatar_url')} value={form.avatar} onChange={(event) => setForm({ ...form, avatar: event.target.value })} />

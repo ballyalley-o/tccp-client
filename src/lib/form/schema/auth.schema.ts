@@ -3,17 +3,17 @@ import { z }      from 'zod'
 import { transl } from 'lib/tool'
 
 export const loginSchema = z.object({
-  email   : z.email('Enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  email   : z.email(transl('security.email_invalid')),
+  password: z.string().min(1, transl('security.password_required')),
 })
 
 const optionalNameSchema = z.string().trim().max(60)
 
 export const registerSchema = loginSchema.extend({
-  firstname   : z.string().trim().min(3, transl('validation.default.min_length', { field: 'firstname', value: '?', min: 3 })).max(60),
+  firstname   : z.string().trim().min(3, transl('validation.default.min_length', { field: transl('firstname'), value: '?', min: 3 })).max(60),
   lastname    : optionalNameSchema,
-  username    : z.string().trim().min(3, transl('validation.default.min_length', { field: 'username', value: '?', min: 3})).max(60).regex(/^[a-zA-Z0-9_.-]+$/, 'Use letters, numbers, underscores, dots or hyphens'),
-  password    : z.string().refine(validPassword, 'Use at least 12 characters and at most 72 UTF-8 bytes'),
+  username    : z.string().trim().min(3, transl('validation.default.min_length', { field: transl('username'), value: '?', min: 3})).max(60).regex(/^[a-zA-Z0-9_.-]+$/, transl('security.username_validation')),
+  password    : z.string().refine(validPassword, transl('security.password_validation')),
 })
 
 export type LoginFormValues    = z.infer<typeof loginSchema>

@@ -54,7 +54,7 @@ const AuthAccountPage = () => {
             </Stack>
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-              <Button component={RouterLink} to={PATH.AUTH.ACCOUNT.UPDATE} variant="outlined">Edit profile</Button>
+              <Button component={RouterLink} to={PATH.AUTH.ACCOUNT.UPDATE} variant="outlined">{transl('security.edit_profile')}</Button>
               <Button component={RouterLink} to={PATH.AUTH.SETTING} startIcon={<SettingsIcon />} variant={'contained'}>
                 {transl('nav.user.setting')}
               </Button>

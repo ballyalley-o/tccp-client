@@ -1,3 +1,4 @@
+import { roleLabel } from 'lib/admin/labels'
 import { canManage } from 'lib/admin/contracts'
 import { Fragment, useState, type MouseEvent }                                           from 'react'
 import type { User }                                                                     from 'types/model'
@@ -50,7 +51,7 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
           aria-controls={open ? 'account-menu' : undefined}
           aria-expanded={open ? 'true' : undefined}
           aria-haspopup='true'
-          aria-label={'open account menu'}
+          aria-label={transl('admin_console.open_account_menu')}
           color={'inherit'}
           onClick={handleOpen}
         >
@@ -69,7 +70,7 @@ const AppAccountMenu = ({ user }: AppAccountMenuProps) => {
         <Stack spacing={0.25} sx={{ px: 2, py: 1.25, minWidth: 240 }}>
           <Typography variant={'subtitle2'}>{formatText(displayName, 'capitalize')}</Typography>
           <Typography variant={'caption'} color={'text.secondary'}>{user.email}</Typography>
-          <Typography variant={'caption'} color={'text.secondary'}>{getUserRole(user)}</Typography>
+          <Typography variant={'caption'} color={'text.secondary'}>{roleLabel(user.role)}</Typography>
         </Stack>
         <Divider />
         {NAV_FILTERED.map((_i) => {
