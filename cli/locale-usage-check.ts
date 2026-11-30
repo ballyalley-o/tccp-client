@@ -27,7 +27,7 @@ const check = (file: string) => {
 }
 const walk = (directory: string) => {
   for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
-    if (entry.name === 'shared') continue
+    if (path.join(directory, entry.name) === path.join(root, 'shared')) continue
     const file = path.join(directory, entry.name)
     if (entry.isDirectory()) walk(file)
     else if (/\.tsx?$/.test(file) && !file.endsWith('.d.ts')) check(file)
