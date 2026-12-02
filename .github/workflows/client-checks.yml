@@ -12,13 +12,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: recursive
+          submodules: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run locale:check
+      - name: Build from a Git-less archive with missing locale sources
+        run: |
+          snapshot=$(mktemp -d)
+          git archive HEAD | tar -x -C "$snapshot"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$snapshot/node_modules"
+          cd "$snapshot"
+          npm run build
+          test -f src/shared/i18n/src/locale.d.ts
+          rm src/shared/i18n/src/locale.d.ts
+          npm run build
+          test -f src/shared/i18n/src/locale.d.ts
       - run: npm run build
       - run: npm test
       - name: Lint changed application code
