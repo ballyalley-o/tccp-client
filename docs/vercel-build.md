@@ -38,8 +38,32 @@ Do not override the build command with bare `tsc` or `vite build`; those bypass 
 source preparation. The build logs should contain `i18n source ready:` or
 `i18n source restored:` before TypeScript runs.
 
-This fixes source availability. API routing, frontend/backend URLs, SMTP and CORS
-remain separate runtime deployment settings.
+## Connecting Vercel to Render
+
+The checked-in `vercel.json` forwards `/api/*` to
+`https://tccp-server.onrender.com/api/*` before the client-side page fallback.
+Vite's development proxy does not run in a deployed static build. The rewrite
+keeps browser requests on the frontend origin, including authentication cookies.
+
+Set `VITE_API_BASE_URL` in Vercel to `/api` followed by the exact `API_VERSION`
+configured in Render. For example, Render `API_VERSION=/v1` requires
+`VITE_API_BASE_URL=/api/v1`; `/v1.0.3` requires `/api/v1.0.3` instead. Do not set
+this to localhost or the absolute Render URL when using this proxy.
+`VITE_API_PROXY_TARGET` only affects local development.
+
+Set Render `CORS_ALLOWED_ORIGIN` to the exact frontend origin, for example
+`https://your-project.vercel.app` (no trailing slash). The backend checks this
+origin for authenticated admin mutations as well as CORS. If using a custom
+domain, allow that origin too, comma-separated. Never add a wildcard or arbitrary
+preview domains to the production allowlist.
+
+Redeploy Render after changing its environment and rebuild/redeploy Vercel after
+changing `VITE_API_BASE_URL`. In the browser, open
+`https://YOUR-CLIENT/api/YOUR-VERSION/auth/role`: it should return API JSON,
+not the frontend HTML or a Vercel 404. Then verify login, reload while signed in,
+and an authorized admin action. JSON 404 suggests an API version/path mismatch;
+403 on admin actions suggests the frontend origin is missing from the allowlist.
+SMTP and email-link URLs require their own deployment configuration.
 
 ## Updating the locale dependency later
 
