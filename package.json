@@ -4,13 +4,13 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev": "node scripts/ensure-i18n.mjs && vite",
+    "build": "node scripts/ensure-i18n.mjs && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "locsync": "tsx cli/locale-sync.ts",
-    "locale:check": "tsx cli/locale-check.ts",
-    "test": "node --experimental-strip-types --test tests/admin-contracts.test.ts",
+    "locsync": "node scripts/ensure-i18n.mjs && tsx cli/locale-sync.ts",
+    "locale:check": "node scripts/ensure-i18n.mjs && tsx cli/locale-check.ts",
+    "test": "node --experimental-strip-types --test tests/admin-contracts.test.ts tests/i18n-source.test.mjs",
     "test:browser": "node --test tests/admin-browser.test.mjs"
   },
   "dependencies": {
